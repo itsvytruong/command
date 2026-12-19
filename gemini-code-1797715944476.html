@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home OS — Compact Dock</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: transparent;
+      padding: 4px;
+      color: #0f172a;
+    }
+    .dock {
+      max-width: 340px;
+      background: #ffffff;
+      border: 2px solid #0f172a;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 4px 0 #0f172a;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 2px dashed #e2e8f0;
+    }
+    .tag {
+      background: #facc15;
+      border: 2px solid #0f172a;
+      border-radius: 7px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 900;
+      box-shadow: 0 2px 0 #0f172a;
+    }
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .clock {
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      font-variant-numeric: tabular-nums;
+    }
+    .fx-btn {
+      border: 1.5px solid #0f172a;
+      background: #bbf7d0;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .fx-btn.muted {
+      background: #f1f5f9;
+    }
+    .section-hdr {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      margin: 8px 2px 5px;
+    }
+    .section-hdr:first-of-type { margin-top: 2px; }
+    .rows {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 30px;
+      gap: 5px;
+      align-items: stretch;
+    }
+    .jump-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1.5px solid #0f172a;
+      background: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.07s ease, box-shadow 0.07s ease, background 0.12s ease;
+    }
+    .page-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #0f172a;
+      font-size: 12px;
+      font-weight: 900;
+      border-radius: 8px;
+      border: 1.5px solid #0f172a;
+      background: #ffffff;
+      transition: transform 0.07s ease, box-shadow 0.07s ease, background 0.12s ease;
+    }
+
+    /* Color groups */
+    .ops .jump-btn, .ops .page-btn { box-shadow: 0 2.5px 0 #2563eb; }
+    .ops .jump-btn:hover, .ops .page-btn:hover { background: #dbeafe; }
+
+    .cap .jump-btn, .cap .page-btn { box-shadow: 0 2.5px 0 #f97316; }
+    .cap .jump-btn:hover, .cap .page-btn:hover { background: #ffedd5; }
+
+    .life .jump-btn, .life .page-btn { box-shadow: 0 2.5px 0 #10b981; }
+    .life .jump-btn:hover, .life .page-btn:hover { background: #d1fae5; }
+
+    .jump-btn:active, .page-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 transparent;
+    }
+  </style>
+</head>
+<body>
+  <div class="dock">
+    <div class="top">
+      <span class="tag">HOME OS</span>
+      <div class="meta">
+        <span class="clock" id="clock">--:--</span>
+        <button class="fx-btn" id="fxToggle" title="Toggle click sound">🔊</button>
+      </div>
+    </div>
+
+    <div class="section-hdr"><span>⚡ Ops</span><span>Page</span></div>
+    <div class="rows ops" id="opsRows"></div>
+
+    <div class="section-hdr"><span>🔥 Capture</span><span>Page</span></div>
+    <div class="rows cap" id="capRows"></div>
+
+    <div class="section-hdr"><span>🌟 Planning</span><span>Page</span></div>
+    <div class="rows life" id="lifeRows"></div>
+  </div>
+
+  <script>
+    const NAV = {
+      ops: [
+        { icon: "🧘‍♀️", label: "Home Reset", jump: "#home-reset", page: "#page-home-reset" },
+        { icon: "📋", label: "Task Tracking", jump: "#task-tracking", page: "#page-task-tracking" },
+        { icon: "🚀", label: "Project Tracking", jump: "#project-tracking", page: "#page-project-tracking" }
+      ],
+      cap: [
+        { icon: "🧠", label: "Brain Dump", jump: "#brain-dump", page: "#page-brain-dump" },
+        { icon: "⚠️", label: "Devices Alert", jump: "#devices-alert", page: "#page-devices-alert" },
+        { icon: "🍽️", label: "Grocery & Restock", jump: "#grocery-restock", page: "#page-grocery-restock" }
+      ],
+      life: [
+        { icon: "🎯", label: "2027 Family Goals", jump: "#family-goals", page: "#page-family-goals" },
+        { icon: "🤝", label: "Weekly Meeting", jump: "#weekly-meeting", page: "#page-weekly-meeting" },
+        { icon: "🩺", label: "Health", jump: "#health", page: "#page-health" }
+      ]
+    };
+
+    function renderGroup(id, items) {
+      const el = document.getElementById(id);
+      items.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "row";
+        row.innerHTML = `
+          <a class="jump-btn" href="${item.jump}" target="_top" title="Jump to ${item.label}">
+            <span>${item.icon}</span><span>${item.label}</span>
+          </a>
+          <a class="page-btn" href="${item.page}" target="_top" title="Open ${item.label} subpage">↗</a>
+        `;
+        el.appendChild(row);
+      });
+    }
+
+    renderGroup("opsRows", NAV.ops);
+    renderGroup("capRows", NAV.cap);
+    renderGroup("lifeRows", NAV.life);
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clock").textContent = now.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit"
+      });
+    }
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    let soundOn = true;
+    let ctx = null;
+    const fxBtn = document.getElementById("fxToggle");
+
+    function clickFx() {
+      if (!soundOn) return;
+      try {
+        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(540, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(190, ctx.currentTime + 0.04);
+        gain.gain.setValueAtTime(0.07, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.05);
+      } catch (e) {}
+    }
+
+    fxBtn.addEventListener("click", () => {
+      soundOn = !soundOn;
+      fxBtn.classList.toggle("muted", !soundOn);
+      fxBtn.textContent = soundOn ? "🔊" : "🔇";
+      if (soundOn) clickFx();
+    });
+
+    document.querySelectorAll(".jump-btn, .page-btn").forEach((a) => {
+      a.addEventListener("mousedown", clickFx);
+    });
+  </script>
+</body>
+</html>
